@@ -1,0 +1,3 @@
+2026-04-02 15:59:33 - audit - INFO - {"timestamp": "2026-04-02T10:29:33.038893", "admin": "GungunPachauri11", "action": "DELETE_USER", "target_user_id": "69b7cc9973263c4a8b3b1fae", "target_username": "Gungun", "success": true, "details": {"role": null}}
+2026-04-02 15:59:35 - audit - INFO - {"timestamp": "2026-04-02T10:29:35.409584", "admin": "GungunPachauri11", "action": "DELETE_USER", "target_user_id": "69b7cc9973263c4a8b3b1fae", "target_username": null, "success": false, "details": {}, "error": "User not found"}
+2026-04-02 16:00:31 - audit - INFO - {"timestamp": "2026-04-02T10:30:31.018206", "admin": "GungunPachauri11", "action": "DELETE_USER", "target_user_id": "69b91aa4d51ac7e9cb980ccf", "target_username": "gungun", "success": true, "details": {"role": null}}
