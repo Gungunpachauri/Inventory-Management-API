@@ -6,11 +6,15 @@ from app.utils.validators import validate_object_id
 from bson import ObjectId
 from typing import Literal
 from app.utils.audit_logger import audit_log
+from app.utils.decorators import rate_limit, timer, cache, format_response, log_function_call
 
 router = APIRouter()
 
 @router.post("/products")
 @audit_log(action="CREATE_PRODUCT")
+@timer()
+@rate_limit(max_calls=50, time_window=60)
+@log_function_call()
 async def create_product(
     product: Product, 
     current_user: dict = Depends(require_supplier)
@@ -23,6 +27,10 @@ async def create_product(
     }
 
 @router.get("/products")
+@audit_log(action="GET_PRODUCTS")
+@cache(ttl_seconds=300)
+@timer()
+@log_function_call()
 async def get_products(current_user: dict = Depends(get_current_user)):
     """Get all products. Any authenticated user."""
     products = []
@@ -35,6 +43,8 @@ async def get_products(current_user: dict = Depends(get_current_user)):
 
 @router.put("/products/{id}")
 @audit_log(action="UPDATE_PRODUCT")
+@timer()
+@log_function_call()
 async def update_product(
     id: str, 
     product: Product, 
@@ -60,6 +70,8 @@ async def update_product(
 
 @router.delete("/products/{id}")
 @audit_log(action="DELETE_PRODUCT")
+@timer()
+@log_function_call()
 async def delete_product(
     id: str, 
     current_user: dict = Depends(require_admin)

@@ -1,18 +1,23 @@
 from fastapi import APIRouter, Depends, HTTPException
 from app.database import user_collection, product_collection
 from app.utils.auth_handler import require_admin
-from app.utils.audit_logger import log_audit_action, get_audit_logs
+from app.utils.audit_logger import log_audit_action, get_audit_logs, audit_log
 from app.utils.validators import validate_object_id, validate_role
 from app.utils.constants import ROLES
 from app.schemas.user_schema import UserSignup
 from bson import ObjectId
 from typing import List
 from app.utils.hash_password import hash_password
+from app.utils.decorators import rate_limit, timer, cache, format_response, log_function_call
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
 
 @router.get("/users")
+@audit_log(action="GET_USERS")
+@cache(ttl_seconds=300)
+@timer()
+@log_function_call()
 async def get_users(current_user: dict = Depends(require_admin)):
     """Get all users in the system. Admin only."""
     users = []
@@ -23,6 +28,10 @@ async def get_users(current_user: dict = Depends(require_admin)):
 
 
 @router.post("/users")
+@audit_log(action="CREATE_USER")
+@timer()
+@rate_limit(max_calls=30, time_window=60)
+@log_function_call()
 async def create_user(
     user: UserSignup,
     current_user: dict = Depends(require_admin)
@@ -66,6 +75,9 @@ async def create_user(
 
 
 @router.put("/users/{user_id}")
+@audit_log(action="UPDATE_USER_ROLE")
+@timer()
+@log_function_call()
 async def update_user_role(
     user_id: str,
     role: str,
@@ -129,6 +141,9 @@ async def update_user_role(
 
 
 @router.delete("/users/{user_id}")
+@audit_log(action="DELETE_USER")
+@timer()
+@log_function_call()
 async def delete_user(
     user_id: str,
     current_user: dict = Depends(require_admin)
@@ -181,6 +196,10 @@ async def delete_user(
 
 
 @router.get("/stats")
+@audit_log(action="GET_STATS")
+@cache(ttl_seconds=600)
+@timer()
+@log_function_call()
 async def get_stats(current_user: dict = Depends(require_admin)):
     """Get system statistics. Admin only."""
     users_count = await user_collection.count_documents({})
@@ -200,6 +219,9 @@ async def get_stats(current_user: dict = Depends(require_admin)):
 
 
 @router.get("/audit-logs")
+@audit_log(action="GET_AUDIT_LOGS")
+@timer()
+@log_function_call()
 async def get_audit_logs_endpoint(
     limit: int = 100,
     action: str = None,
